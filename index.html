@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة تضخيم الجيم | Ultra Dark Bulking Dashboard</title>
+    
+    <style>
+        :root {
+            --bg-deep: #05070d;
+            --card-dark: #0e1320;
+            --card-border: #1e293b;
+            --accent-gold: #fbbf24;
+            --accent-gold-glow: rgba(251, 191, 36, 0.25);
+            --accent-cyan: #38bdf8;
+            --accent-green: #34d399;
+            --text-pure: #ffffff;
+            --text-sub: #cbd5e1;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-pure);
+            direction: rtl;
+            line-height: 1.5;
+            padding-bottom: 40px;
+        }
+
+        /* Navbar للموبايل */
+        header {
+            background: rgba(14, 19, 32, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 1rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 15px auto;
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* الكروت */
+        .card {
+            background-color: var(--card-dark);
+            padding: 18px 15px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .card h2 {
+            color: var(--accent-gold);
+            margin-bottom: 14px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* شريط الإنجاز */
+        .progress-bar-container {
+            background-color: #030509;
+            border-radius: 12px;
+            height: 24px;
+            overflow: hidden;
+            margin: 12px 0 8px 0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 2px;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #f59e0b, #10b981);
+            height: 100%;
+            width: 0%;
+            border-radius: 8px;
+            transition: width 0.4s ease;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 900;
+            line-height: 20px;
+            color: #000;
+        }
+
+        /* الأيام - سحب بالصباع ناعم للموبايل */
+        .days-nav {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .days-nav::-webkit-scrollbar {
+            display: none; /* إخفاء السكرول بار لشكل الأبليكيشن */
+        }
+
+        .day-btn {
+            background-color: #05070d;
+            color: var(--text-sub);
+            border: 1px solid var(--card-border);
+            padding: 10px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .day-btn.active {
+            background: var(--accent-gold);
+            color: #000;
+            border-color: var(--accent-gold);
+        }
+
+        /* القائمة وتنسيق عناصر التمرين للموبايل */
+        .list-group {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .list-item {
+            background-color: #05070d;
+            padding: 14px 14px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            gap: 10px;
+        }
+
+        .list-item.done {
+            text-decoration: line-through;
+            opacity: 0.35;
+            border-color: var(--accent-green);
+            background-color: rgba(52, 211, 153, 0.03);
+        }
+
+        .ex-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .ex-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-pure);
+            word-break: break-word;
+        }
+
+        .ex-badge {
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        /* المدخلات متجاوبة تحت بعض على الموبايل */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        @media (min-width: 600px) {
+            .input-group {
+                flex-direction: row;
+            }
+        }
+
+        input {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background-color: #05070d;
+            color: var(--text-pure);
+            font-size: 0.9rem;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .btn {
+            background-color: var(--accent-gold);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+        }
+
+        .del-btn {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        /* كروت الوجبات للموبايل */
+        .nutrition-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .meal-box {
+            background-color: #05070d;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+        }
+
+        .meal-box h3 {
+            color: var(--accent-cyan);
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .meal-box p {
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .rest-day-msg {
+            text-align: center;
+            padding: 25px 10px;
+            color: var(--accent-gold);
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">⚡ BULK & GAIN PRO</div>
+    </header>
+
+    <main class="container">
+        
+        <!-- كارت شريط الإنجاز اليومي -->
+        <section class="card">
+            <h2>📊 نسبة إنجاز تمارين التضخيم</h2>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar">0%</div>
+            </div>
+            <p id="status-text" style="color: var(--text-sub); font-size: 0.85rem; margin-top: 6px;">ركز على الأوزان الثقيلة مع الأداء الصح!</p>
+        </section>
+
+        <!-- جدول التمارين المخصص للتضخيم -->
+        <section class="card">
+            <h2 id="current-day-title">🗓️ جدول التمرين</h2>
+            
+            <div class="days-nav">
+                <button class="day-btn active" onclick="switchDay('sat', this)">السبت (دفع)</button>
+                <button class="day-btn" onclick="switchDay('sun', this)">الأحد (سحب)</button>
+                <button class="day-btn" onclick="switchDay('mon', this)">الإثنين (أرجل)</button>
+                <button class="day-btn" onclick="switchDay('tue', this)">الثلاثاء (راحة)</button>
+                <button class="day-btn" onclick="switchDay('wed', this)">الأربعاء (دفع B)</button>
+                <button class="day-btn" onclick="switchDay('thu', this)">الخميس (سحب B)</button>
+                <button class="day-btn" onclick="switchDay('fri', this)">الجمعة (راحة)</button>
+            </div>
+
+            <ul class="list-group" id="ex-list">
+                <!-- التمارين -->
+            </ul>
+
+            <div class="input-group">
+                <input type="text" id="ex-name" placeholder="اسم التمرين جديد...">
+                <input type="text" id="ex-sets" placeholder="المجموعات (مثال: 3 × 8 عدات)">
+                <button class="btn" onclick="addCustomExercise()">+ إضافة تمرين</button>
+            </div>
+        </section>
+
+        <!-- قسم التغذية والتضخيم -->
+        <section class="card">
+            <h2>🥤 مشروبات ووجبات التضخيم</h2>
+            <div class="nutrition-grid">
+                <div class="meal-box">
+                    <h3>⚡ مشروب الطاقة السحري (~800 كالوري)</h3>
+                    <p>كوب لبن كامل الدسم + 4 معالق شوفان + موزة + معلقتين زبدة فول سوداني + معلقة عسل واضربهم في الخلاط.</p>
+                </div>
+                <div class="meal-box">
+                    <h3>🍳 وجبة إفطار التضخيم</h3>
+                    <p>3 بيضات أومليت وزيت زيتون + رغيف بلدي + جبن قريش + خيار.</p>
+                </div>
+                <div class="meal-box">
+                    <h3>🥜 سناك عالي السعرات</h3>
+                    <p>حفنة مكسرات (كاجو/سوداني) + 5 حبات تمر بين الوجبات تديك سعرات نظيفة وسريعة.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const bulkingRoutine = {
+            sat: {
+                title: "السبت - دفع (صدر وتراي)",
+                exercises: [
+                    { name: "تجميع بنش مستوي بالبار", sets: "3 مجاميع × 6-8 عَدّات", completed: false },
+                    { name: "تجميع بنش عالي بالدمبل", sets: "3 مجاميع × 8-10 عَدّات", completed: false },
+                    { name: "تجميع فراشة بالكابل", sets: "3 مجاميع × 10 عَدّات", completed: false },
+                    { name: "ترايسبس دفع بالواير", sets: "3 مجاميع × 10 عَدّات", completed: false },
+                    { name: "ترايسبس دكة أو متوازي", sets: "3 مجاميع حتى الفشل", completed: false }
+                ]
+            },
+            sun: {
+                title: "الأحد - سحب (ظهر وباي)",
+                exercises: [
+                    { name: "سحب عالي واسع", sets: "3 مجاميع × 8-10 عَدّات", completed: false },
+                    { name: "سحب بالبار منحني", sets: "3 مجاميع × 8 عَدّات", completed: false },
+                    { name: "سحب أرضي ضيق", sets: "3 مجاميع × 10 عَدّات", completed: false },
+                    { name: "تبادل باي بالدمبل", sets: "3 مجاميع × 8-10 عَدّات", completed: false },
+                    { name: "بايسبس هامر", sets: "3 مجاميع × 10 عَدّات", completed: false }
+                ]
+            },
+            mon: {
+                title: "الإثنين - أرجل وكتف",
+                exercises: [
+                    { name: "سكوات بالبار", sets: "3 مجاميع × 8 عَدّات", completed: false },
+                    { name: "دفع أرجل بالمكينة", sets: "3 مجاميع × 10 عَدّات", completed: false },
+                    { name: "ضغط كتف أمامي بالدمبل", sets: "3 مجاميع × 8-10 عَدّات", completed: false },
+                    { name: "رفرفة جانبي بالدمبل", sets: "4 مجاميع × 12 عَدّة", completed: false },
+                    { name: "تمرينة السمانة واقف", sets: "4 مجاميع × 12 عَدّة", completed: false }
+                ]
+            },
+            tue: {
+                title: "الثلاثاء - راحة واستشفاء ☕",
+                exercises: []
+            },
+            wed: {
+                title: "الأربعاء - دفع B (عالي وتراي)",
+                exercises: [
+                    { name: "تجميع بنش عالي بالبار", sets: "3 مجاميع × 6-8 عَدّات", completed: false },
+                    { name: "تجميع بنش مستوي بالدمبل", sets: "3 مجاميع × 8-10 عَدّات", completed: false },
+                    { name: "ضغط كتف بالبار واقف", sets: "3 مجاميع × 8 عَدّات", completed: false },
+                    { name: "ترايسبس فوق الرأس بالدمبل", sets: "3 مجاميع × 10 عَدّات", completed: false }
+                ]
+            },
+            thu: {
+                title: "الخميس - سحب B (سمك الظهر وباي)",
+                exercises: [
+                    { name: "عقلة بأوزان أو جسمك", sets: "3 مجاميع حتى الفشل", completed: false },
+                    { name: "سحب بالدمبل فردي", sets: "3 مجاميع × 8 عَدّات", completed: false },
+                    { name: "رفرفة كتف خلفي", sets: "4 مجاميع × 12 عَدّة", completed: false },
+                    { name: "بايسبس على دكة لاري", sets: "3 مجاميع × 10 عَدّات", completed: false }
+                ]
+            },
+            fri: {
+                title: "الجمعة - راحة وتغذية ☕",
+                exercises: []
+            }
+        };
+
+        let currentDay = 'sat';
+        let gymData = JSON.parse(localStorage.getItem('gym_bulk_mobile_v3')) || bulkingRoutine;
+
+        function saveState() {
+            localStorage.setItem('gym_bulk_mobile_v3', JSON.stringify(gymData));
+            renderExercises();
+        }
+
+        function switchDay(day, btn) {
+            currentDay = day;
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderExercises();
+        }
+
+        function renderExercises() {
+            const exList = document.getElementById('ex-list');
+            const dayData = gymData[currentDay];
+            document.getElementById('current-day-title').textContent = dayData.title;
+            exList.innerHTML = '';
+
+            if (dayData.exercises.length === 0) {
+                exList.innerHTML = '<div class="rest-day-msg">🌴 يوم راحة! ركز على الأكل والنوم.</div>';
+            } else {
+                dayData.exercises.forEach((ex, index) => {
+                    const li = document.createElement('li');
+                    li.className = `list-item ${ex.completed ? 'done' : ''}`;
+                    li.innerHTML = `
+                        <div class="ex-info" onclick="toggleEx(${index})">
+                            <span class="ex-title">${ex.completed ? '✅ ' : '⏳ '} ${ex.name}</span>
+                            <span class="ex-badge">${ex.sets}</span>
+                        </div>
+                        <button class="del-btn" onclick="deleteEx(${index})">حذف</button>
+                    `;
+                    exList.appendChild(li);
+                });
+            }
+
+            updateProgress();
+        }
+
+        function toggleEx(index) {
+            gymData[currentDay].exercises[index].completed = !gymData[currentDay].exercises[index].completed;
+            saveState();
+        }
+
+        function deleteEx(index) {
+            gymData[currentDay].exercises.splice(index, 1);
+            saveState();
+        }
+
+        function addCustomExercise() {
+            const nameInput = document.getElementById('ex-name');
+            const setsInput = document.getElementById('ex-sets');
+            const name = nameInput.value.trim();
+            const sets = setsInput.value.trim() || "3 مجاميع × 8 عدات";
+
+            if (!name) return;
+
+            gymData[currentDay].exercises.push({ name, sets, completed: false });
+            nameInput.value = '';
+            setsInput.value = '';
+            saveState();
+        }
+
+        function updateProgress() {
+            const list = gymData[currentDay].exercises;
+            const progressBar = document.getElementById('progress-bar');
+            const statusText = document.getElementById('status-text');
+
+            if (list.length === 0) {
+                progressBar.style.width = '100%';
+                progressBar.textContent = 'استشفاء ☕';
+                statusText.textContent = 'يوم تغذية وراحة!';
+                return;
+            }
+
+            const doneCount = list.filter(e => e.completed).length;
+            const percent = Math.round((doneCount / list.length) * 100);
+
+            progressBar.style.width = percent + '%';
+            progressBar.textContent = percent + '%';
+
+            if (percent === 100) {
+                statusText.textContent = '🔥 الله ينور! خلصت تمرينة التضخيم، يلا على الوجبة!';
+            } else {
+                statusText.textContent = `أنجزت ${doneCount} من أصل ${list.length} تمارين.`;
+            }
+        }
+
+        renderExercises();
+    </script>
+</body>
+</html>
